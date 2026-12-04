@@ -12,103 +12,50 @@
 default-resources: 
   slurm_account: <your_slurm_account>
   slurm_partition: <your_slurm_partition>
-  runtime: 240
-  tasks: f"{threads}"
-  cpus_per_task: 1
+  runtime: 600
+  nodes: 1
+  cpus_per_task: threads
+  tasks: 1
+  mem_mb: threads * 3400
+  slurm_extra: "--clusters <your_slurm_cluster>"
 
-# The settings below override the default-resources for specific rules
+# set default threads to use, resources will be scaled with this
+set-threads:
+  raxml_evaluate: 12
+  sintax: 12
+  chimera_samplewise: 12
+  epa_ng: 36
+  gappa_assign: 4
+  filter_seqs: 12
+  mafft_align: 4
+  run_swarm: 12
+  qiime2_classify_vsearch: 12
+  qiime2_train: 12
+  qiime2_classify_sklearn: 12
+  chimera_batchwise: 4
+  vsearch_align: 12
+  matchlist_vsearch: 4
+  run_opticlust: 10
+
 set-resources:
-  # chimeras.smk
-  sum_asvs:
-    runtime: 60
-    mem_mb: 8880
-  chimera_samplewise:
-    runtime: 60
-    tasks: 4
-    mem_mb: 3552
-  chimera_batchwise:
-    runtime: 600
-    mem_mb: 3552
-    tasks: 4
-  split_counts_samplewise:
-    runtime: 30
-  # epang.smk
-  hmm_align:
-    runtime: 30
   raxml_evaluate:
-    runtime: 240
-    tasks: 1
-    mem_mb: 1776
+    runtime: 3600
   epa_ng:
-    runtime: 180
-    mem_mb: 56832
-    tasks: 64
-  gappa_assign:
-    runtime: 30
-    tasks: 4
-    mem_mb: 3552
+    runtime: 3600
   # sintax.smk
   sintax:
-    runtime: 30
-    mem_mb: 8880
-  # common.smk
-  filter_seqs:
-    mem_mb: 17760
-  vsearch_align:
-    mem_mb: 8880
+    runtime: 3600
   # qiime2.smk
   qiime2_classify_vsearch:
-    runtime: 600
-    mem_mb: 88800
-    tasks: 20
+    runtime: 3600
   qiime2_train:
-    runtime: 1440
-    mem_mb: 90000
-    tasks: 20
+    runtime: 3600
   qiime2_classify_sklearn:
-    mem_mb: 17760
-    tasks: 20
-    runtime: 600
+    runtime: 3600
   # dbotu3.smk
   run_dbotu3:
     runtime: 10080
     #slurm_partition: <partition-for-long-jobs> # Uncomment and specify the partition for long jobs, if needed
-    mem_mb: 17760
-  # neeat.smk
-  mafft_align:
-    runtime: 30
-    tasks: 4
-    mem_mb: 3552
-  pal2nal:
-    runtime: 60
-    mem_mb: 88800
-  generate_counts_files:
-    runtime: 240
-    mem_mb: 63936
-  generate_datasets:
-    runtime: 60
-    mem_mb: 63936
-  generate_evodistlists:
-    runtime: 600
-  generate_neeat_filtered:
-    runtime: 180
-    mem_mb: 3552
-  matchlist_vsearch:
-    runtime: 30
-    tasks: 4
-    mem_mb: 3552
-  # opticlust.smk
-  run_opticlust:
-    mem_mb: 63936
-    tasks: 10
-  # swarm.smk
-  run_swarm:
-    tasks: 10
-    mem_mb: 8880
-    runtime: 60
-  # Snakefile
-  consensus_taxonomy:
-    runtime: 30
 
 # The settings below define command line flags for Snakemake.
 keep-going: True
@@ -116,7 +63,7 @@ printshellcmds: True
 rerun-triggers: mtime
 rerun-incomplete: True
 local-cores: 1
-jobs: 100
-latency-wait: 5
+jobs: 50
+latency-wait: 10
 executor: slurm
-apptainer-args: "-B $(pwd)"
+apptainer-args: '-B $(pwd) -B $TMPDIR:/home/qiime2 --env TMPDIR=$TMPDIR --env NUMBA_CACHE_DIR=$TMPDIR --env MPLCONFIGDIR=$TMPDIR'
