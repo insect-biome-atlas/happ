@@ -24,7 +24,7 @@ rule sintax:
     threads: 1
     shell:
         """
-        vsearch --sintax {input.qry} --sintax_cutoff {params.cutoff} --randseed {params.seed} --db {input.db} --tabbedout {output} --threads 1 >{log} 2>&1
+        vsearch --sintax {input.qry} --sintax_cutoff {params.cutoff} --randseed {params.seed} --db {input.db} --tabbedout {output} --threads {threads} >{log} 2>&1
         """
 
 rule parse_sintax:
